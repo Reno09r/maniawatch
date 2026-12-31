@@ -1,0 +1,8 @@
+/maniawatch
+*.exe
+/dist/
+*.db
+*.db-*
+*.realm*
+.DS_Store
+.env*

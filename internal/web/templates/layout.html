@@ -1,0 +1,210 @@
+{{define "head"}}<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>[[{{if .S}}Score breakdown{{else if eq .Nav "profile"}}Profile{{else if eq .Nav "maps"}}Maps{{else if eq .Nav "patterns"}}Patterns{{else}}Scores{{end}} — maniawatch||{{if .S}}Разбор скора{{else if eq .Nav "profile"}}Профиль{{else if eq .Nav "maps"}}Карты{{else if eq .Nav "patterns"}}Паттерны{{else}}Скоры{{end}} — maniawatch]]</title>
+<style>
+@font-face{font-family:Dela;src:url(/static/DelaGothicOne.ttf);font-display:swap}
+@font-face{font-family:Sofia;src:url(/static/SofiaSansSemiCondensed.ttf);font-weight:1 1000;font-display:swap}
+:root{color-scheme:light;--ink:#141414;--bg:#fff;--fg:#141414;--mut:#5a5a5a;--line:#d6d6d6;--grid:#e4e4e4;--soft:#ededed;--err:#c4220f;--up:#0a7238;--down:#b23a10;
+--acc:#141414;--field:#fff;--key:#e3e3e3;--key2:#3b3b3b;--heat:#f0507a;
+--j0:#1a5fb8;--j1:#74aced;--j2:#a4a4a4;--j3:#e3b02e;--j4:#cc6a14;--j5:#a81248;--in0:#fff;--in4:#141414;--in5:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161616;--fg:#f4f4f4;--mut:#a6a6a6;--line:#3a3a3a;--grid:#2b2b2b;--soft:#242424;--err:#ff8a75;--up:#5fe08f;--down:#ff9c6b;--acc:#f4f4f4;--key:#f4f4f4;--key2:#4a4a4a}}
+.stage{--bg:#000;--fg:#f4f4f4;--mut:#a6a6a6;--grid:#2b2b2b;--soft:#1c1c1c;background:#000;color:var(--fg)}
+@media (prefers-color-scheme:dark){:root{--j0:#6db6ff;--j1:#3273c6;--j2:#7c7c7c;--j3:#e9ca6c;--j4:#d98324;--j5:#e0356a;--in0:#141414}}
+.stage{--j0:#6db6ff;--j1:#3273c6;--j2:#7c7c7c;--j3:#e9ca6c;--j4:#d98324;--j5:#e0356a;--in0:#141414}
+.gSS{--g:#e6e6f2}.gS{--g:#ff9f1c}.gA{--g:#36d27c}.gB{--g:#7da2ff}.gC{--g:#b995ff}.gD{--g:#ff5f43}.g{--g:#bdbdbd}
+.pProfile{--g:#ffe14d}.pMaps{--g:#ff94c9}.pPatterns{--g:#6fe0dc}
+*{box-sizing:border-box}
+::selection{background:var(--ink);color:#fff}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 Sofia,system-ui,sans-serif}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+h1,h2,.dela{font-family:Dela,Sofia,sans-serif;font-weight:400}
+h1{font-size:46px;line-height:1.12;letter-spacing:-.015em;margin:0;text-wrap:balance;overflow-wrap:anywhere}h1.long{font-size:31px;line-height:1.2}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.01em;margin:0 0 22px;text-wrap:balance}
+h2.quiet{font:750 20px/1.3 Sofia,sans-serif;letter-spacing:0;color:var(--mut);margin-bottom:14px}
+h3{font-size:19px;font-weight:750;margin:0 0 8px}
+section{margin-top:84px}
+p{margin:0 0 12px;max-width:68ch}
+.mut,.note{color:var(--mut)}.note{font-size:15.5px}
+
+header .wrap{display:flex;align-items:flex-end;gap:12px 40px;padding-top:18px;flex-wrap:wrap}
+.brand{font:400 21px/1 Dela,sans-serif;text-decoration:none;padding-bottom:17px}
+nav{display:flex;gap:6px;align-items:flex-end}
+nav a{display:block;font-weight:700;font-size:18px;line-height:1;text-decoration:none;color:var(--ink);background:var(--t);padding:12px 24px 11px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%);transition:padding .16s cubic-bezier(.2,.8,.2,1)}
+nav a:hover{padding-top:18px}nav a[aria-current]{padding-top:20px;padding-bottom:15px}
+header form{margin-left:auto;padding-bottom:10px}
+.swap{margin-left:auto;padding-bottom:20px;font-weight:600;font-size:16px;line-height:1}form+.swap,.swap+.swap{margin-left:0}
+.knob,.knobnote{display:none}
+button,select{font:700 16px/1 Sofia,sans-serif;padding:10px 16px;border:0;border-radius:0;background:var(--soft);color:var(--fg);cursor:pointer;transition:background-color .12s,color .12s}
+button:hover,select:hover{background:var(--fg);color:var(--bg)}button:active{opacity:.75}
+
+.hero{--field:var(--g);--acc:var(--ink);--mut:var(--ink);--grid:rgb(20 20 20/.2);--fg:var(--ink);--up:var(--ink);--down:var(--ink);--soft:rgb(20 20 20/.12);background:var(--g);color:var(--ink);padding:44px 0 48px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 56px}
+.hero.one .wrap{display:block}
+.num{font:400 128px/.9 Dela,sans-serif;letter-spacing:-.045em;margin:26px 0 18px;white-space:nowrap}.num small{font-size:.42em;letter-spacing:-.02em}
+.hero p,.say{font-size:20px;line-height:1.35;font-weight:560}
+.hero button{background:var(--ink);color:#fff}.hero button:hover{background:#fff;color:var(--ink)}
+.state{display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center;font-size:16px}
+.card{display:flex;flex-direction:column}
+.letter{font:400 300px/.74 Dela,sans-serif;letter-spacing:-.06em;margin:auto 0 -48px -10px;padding-top:44px;overflow:hidden}
+.letter.w{font-size:230px}
+.accrow{display:flex;align-items:baseline;gap:8px 26px;flex-wrap:wrap;margin-top:26px}
+.accrow b{font:400 62px/1 Dela,sans-serif;letter-spacing:-.03em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 24px;margin:22px 0 0}
+.facts.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.facts dt{font-size:15.5px;line-height:1.2}.facts dd{margin:0;font-weight:800;font-size:23px;line-height:1.2}
+.sheet{display:block;width:100%;height:auto}.sheet text{font:700 13px Sofia,sans-serif;fill:var(--ink)}
+.judge{display:flex;height:76px;gap:2px;background:var(--bg)}
+.judge span{min-width:5px;padding:14px 0 0 16px;overflow:hidden;font-size:16px;line-height:1.2;font-weight:600;white-space:nowrap}.judge .s{padding:0}
+.judge b{display:block;font:400 21px/1.2 Dela,sans-serif}
+.key{display:flex;gap:4px 24px;flex-wrap:wrap;margin-top:14px;font-size:16px}.key i{display:inline-block;width:12px;height:12px;margin-right:7px}
+.b0{background:var(--j0);color:var(--in0)}.b1{background:var(--j1);color:var(--ink)}.b2{background:var(--j2);color:var(--ink)}.b3{background:var(--j3);color:var(--ink)}.b4{background:var(--j4);color:var(--in4)}.b5{background:var(--j5);color:var(--in5)}
+@media (prefers-color-scheme:dark){.b1{color:#fff}}
+.alert{background:var(--err);color:var(--bg);font-weight:650;padding:14px 0}
+
+.says{list-style:none;margin:0;padding:0}
+.says li{font:400 34px/1.2 Dela,sans-serif;letter-spacing:-.015em;max-width:30ch;text-wrap:balance}
+.says li+li{margin-top:20px}
+.says.mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}
+.says.mix li{margin:0;font:560 18px/1.42 Sofia,sans-serif;letter-spacing:0;max-width:none;text-wrap:pretty}
+.says.mix li:first-child{grid-column:1/-1;font:400 27px/1.3 Dela,sans-serif;letter-spacing:-.01em;max-width:40ch}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 12px;white-space:nowrap}
+th{font-weight:500;font-size:15px;color:var(--mut)}
+th:first-child,td:first-child{text-align:left}
+.t{text-align:left;white-space:normal;min-width:230px}
+tbody tr{transition:background-color .12s,color .12s}
+.up{color:var(--up)}.down{color:var(--down)}
+.plain td{border-top:1px solid var(--line)}.plain th:first-child,.plain td:first-child{padding-left:0}
+.plain .nm{font:400 19px/1.3 Dela,sans-serif}
+
+.day{display:flex;gap:4px 28px;align-items:baseline;flex-wrap:wrap;margin:52px 0 12px}.day h3{font:400 27px/1.2 Dela,sans-serif;margin:0}
+.crate{border-collapse:separate;border-spacing:0 4px}
+.crate tbody td{background:var(--soft);height:64px}
+.crate .gr{width:78px;padding:0;text-align:center;background:var(--g);color:var(--ink);font:400 31px/1 Dela,sans-serif}
+.crate .cv{width:210px;padding:0 10px 0 0;background:var(--g)}.crate .cv img{display:block;width:200px;height:48px}
+.crate .t{padding-left:18px;line-height:1.25}.crate .t a{text-decoration:none;font-weight:750;font-size:18.5px}.crate .t a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.crate .ac{font:400 21px/1 Dela,sans-serif}
+.crate tbody tr:hover td{background:var(--g);color:var(--ink)}.crate tbody tr:hover :is(.note,.mut,.up,.down){color:var(--ink)}
+.best{font-weight:750;white-space:nowrap}.best::before{content:"";display:inline-block;width:9px;height:9px;background:currentColor;transform:rotate(45deg);margin:0 7px 1px 2px}
+tr.now td{background:var(--g);color:var(--ink)}tr.now .up,tr.now .down,tr.now .mut{color:var(--ink)}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 72px}
+.deck{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;text-align:center;font-variant-numeric:tabular-nums}
+.deck .track{height:170px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:26px}
+.deck .track b{font-weight:750;line-height:26px}.deck .track i{display:block;width:24px;background:var(--j5)}
+.deck .cap{height:104px;padding-top:58px;background:var(--key);color:var(--ink);font:400 25px/1 Dela,sans-serif}
+.deck .e .cap{height:66px;padding-top:26px;background:var(--key2);color:#fff}
+.deck .mid .cap{background:#ffe14d;color:var(--ink)}
+.deck small{display:block;font-size:15px;line-height:1.3;color:var(--mut);margin-top:8px}
+.bars{display:grid;gap:13px}.bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-weight:650;font-size:18px;line-height:1.2}
+.bars i{grid-column:1/-1;display:block;height:14px;background:var(--j5);min-width:3px}.bars b{font-weight:800;font-variant-numeric:tabular-nums}
+.heat td{border-left:1px solid var(--line)}.heat td[style]{background:color-mix(in srgb,var(--heat) var(--h),transparent)}.heat td:first-child,.heat th:first-child{border-left:0;min-width:0}.heat th{line-height:1.25;vertical-align:bottom}
+.moves{width:auto}.moves td,.moves th{text-align:center!important;width:58px;padding:9px 4px!important}.moves th[scope=row]{color:var(--fg);font-weight:750}
+.lr{position:relative;width:34%;min-width:130px;text-align:center!important}td.lr{background:linear-gradient(var(--mut),var(--mut)) center/1px 100% no-repeat}.lr i{position:absolute;top:28%;bottom:28%;background:var(--mut);opacity:.55}.lr i.on{background:var(--heat);opacity:1}
+.total{display:flex;gap:6px 26px;align-items:baseline;flex-wrap:wrap;margin-bottom:22px}.total b{font:400 62px/1 Dela,sans-serif;letter-spacing:-.03em}.total span{max-width:44ch}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 36px}.steps li{counter-increment:s}.steps b{display:block;font:400 34px/1.1 Dela,sans-serif;margin-bottom:8px}.steps p{margin:0}
+.stage{padding:64px 0 60px}
+/* judgements in the player have the colours of the usual skins */
+#player{--j0:#fff0a0;--j1:#ffc21a;--j2:#3ddc63;--j3:#4d9fff;--j4:#9a9a9a;--j5:#ff4040}
+.strip{position:relative;height:152px}.strip canvas{display:block;width:100%;height:100%}
+.strip input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.strip input::-webkit-slider-runnable-track{height:152px;background:none}.strip input::-moz-range-track{height:152px;background:none}
+.strip input::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:152px;background:var(--fg);border:0;border-radius:0}.strip input::-moz-range-thumb{width:4px;height:152px;background:var(--fg);border:0;border-radius:0}
+.tip{position:absolute;bottom:calc(100% + 6px);z-index:2;margin:0;padding:8px 12px;width:max-content;max-width:min(340px,100%);background:var(--fg);color:var(--bg);font-size:15.5px;line-height:1.35;white-space:pre-line;pointer-events:none}
+.key.marks{font-size:15.5px;color:var(--mut);margin-top:10px}.key.marks i{border:0;vertical-align:-3px}.key.marks .ln{width:20px;height:2px;background:var(--fg);vertical-align:4px}.key.marks .np{height:9px;background:var(--mut);vertical-align:0}.key.marks .at{width:4px;height:18px;background:var(--fg)}.key.marks .ms{width:2px;height:10px;background:var(--j5);vertical-align:-1px}.key.marks .sp{width:18px;height:18px;background:color-mix(in srgb,var(--heat) 40%,var(--soft))}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 24px}.ctl [data-do=play]{min-width:96px}.ctl label{color:var(--mut)}.ctl [hidden]{display:none}.ctl [type=range]{width:110px;vertical-align:middle;accent-color:var(--heat)}
+.playgrid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px 56px}.playfield{display:block;width:100%;height:560px;touch-action:pan-y}
+.now{margin:0 0 18px}.now dd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.spots{list-style:none;margin:0 0 18px;padding:0;max-height:300px;overflow-y:auto;display:grid;gap:4px}.spots button{width:100%;text-align:left;font-weight:500;line-height:1.35}.spots .note{display:block}.spots button:hover .note{color:inherit}.spots [data-on]{box-shadow:inset 5px 0 var(--heat)}
+.train{margin:26px 0 22px;padding:0;list-style:none;counter-reset:t;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:34px 56px}.train>li{counter-increment:t}.train h3::before{content:counter(t) ". "}.train p{margin:0 0 8px}.train ul{margin:0 0 10px;padding-left:20px}.train ul li{margin-bottom:6px;overflow-wrap:anywhere}
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 32px;margin-top:14px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:30px}.fields figure{margin:0}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px 36px;margin:18px 0 26px}.why h3{margin-bottom:10px}
+.fields figcaption{margin-bottom:14px}.fields figcaption b{display:block;font:400 25px/1.2 Dela,sans-serif}
+.book{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 36px}.book svg{display:block;width:100%;max-width:210px;height:auto;margin-bottom:16px}.book .nm{font:400 19px/1.3 Dela,sans-serif;margin:0 0 4px}.book p{margin:0 0 8px}.book article{scroll-margin-top:24px}.book article:target .nm{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}
+svg .pn{fill:var(--heat)}svg .pn.dim{fill:var(--mut)}
+.fields+.fields{margin-top:36px}.fields p{margin:0 0 8px;font-size:16.5px}.fields .field{margin-bottom:14px}
+.field{display:block;width:100%;height:auto}
+.sleeves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 22px;margin-top:34px}
+.sleeve .art{background:var(--ink);color:var(--p);padding:16px 14px 0}.sleeve .art svg{display:block;width:100%;height:112px;margin-bottom:14px}
+.sleeve .art b{display:inline-block;vertical-align:bottom;margin-left:-14px;background:var(--p);color:var(--ink);font:400 21px/1 Dela,sans-serif;padding:8px 11px 7px}
+.sleeve h3{font-size:18px;line-height:1.22;margin:12px 0 5px;overflow-wrap:anywhere}.sleeve p{font-size:15.5px;line-height:1.35;font-weight:500;margin:0}
+
+.chart{width:100%;height:auto;display:block}
+svg .grid{stroke:var(--grid)}svg .axis{stroke:var(--fg)}svg .ref{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 4}
+svg .line{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round}svg .line.ink{stroke:var(--fg);stroke-width:2.5}
+svg .dot{fill:var(--acc);stroke:var(--field);stroke-width:2}svg .bar{fill:var(--fg)}svg .area{fill:var(--fg);opacity:.24}
+svg .zone{fill:var(--soft)}svg .lane{fill:var(--soft)}svg .lane.mid{fill:var(--grid)}
+svg .hit{fill:transparent}svg .band:hover{fill:var(--fg);opacity:.09}
+svg .ax{fill:var(--mut);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}svg .cap{fill:var(--fg);font-size:16px;font-weight:750}
+svg .gain{fill:var(--gain,#2a9d62)}svg .drop{fill:var(--j5)}
+svg .mark{stroke:var(--heat);stroke-width:2.5;stroke-dasharray:7 4}svg .marked{fill:var(--fg);font-size:15px;font-weight:800}svg .tick{fill:var(--mut)}svg .me{fill:var(--heat)}svg .range{fill:var(--heat);opacity:.45}
+svg .cross{fill:none;stroke:var(--j5);stroke-width:4}
+svg .j0{fill:var(--j0)}svg .j1{fill:var(--j1)}svg .j2{fill:var(--j2)}svg .j3{fill:var(--j3)}svg .j4{fill:var(--j4)}svg .j5{fill:var(--j5)}svg .ln{opacity:.42}
+.hero svg .bg{fill:none}
+details{border-top:3px solid var(--fg)}details:last-of-type{border-bottom:3px solid var(--fg)}
+summary{cursor:pointer;font-weight:750;font-size:19px;padding:15px 0;transition:padding .16s}summary:hover{padding-left:12px}details>div{padding-bottom:22px}
+footer{margin-top:96px;padding:0 0 48px}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:320px;background:#fff;color:#141414;font-size:16px;font-weight:600;line-height:1.3;padding:8px 12px;visibility:hidden}
+@media (prefers-color-scheme:light){#tip{background:#141414;color:#fff}}
+@media (max-width:1000px){.book{grid-template-columns:repeat(3,minmax(0,1fr))}.sleeves{grid-template-columns:repeat(3,minmax(0,1fr))}.says.mix,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:minmax(0,1fr)}.letter{font-size:200px;margin-bottom:0}}
+@media (max-width:760px){.playgrid{grid-template-columns:minmax(0,1fr)}.playfield{height:440px}.book{grid-template-columns:minmax(0,1fr);gap:32px}.book article{display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px}.wrap{padding:0 18px}section{margin-top:60px}.two,.says.mix,.steps{grid-template-columns:minmax(0,1fr)}.two>div+div{margin-top:60px}
+.fields{display:flex;overflow-x:auto;gap:20px}.fields figure{flex:0 0 270px}.sleeves{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+h1{font-size:34px}h1.long{font-size:26px}h2{font-size:26px}.num{font-size:88px}.says li,.says.mix li:first-child{font-size:21px}
+.chartbox{overflow-x:auto}.chartbox .chart{min-width:720px}.crate .cv{display:none}.crate .gr{width:54px;font-size:24px}header form,.swap{margin-left:0}nav{gap:3px}nav a{padding-left:11px;padding-right:11px;font-size:17px}.judge{height:60px}.judge span{padding:9px 0 0 9px}.judge b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>{{if .Synth}}{{template "synth"}}{{end}}</head><body>{{end}}
+
+{{define "bar"}}<header><div class="wrap">
+<a class="brand" href="/?player={{.Player}}">maniawatch</a>
+<nav aria-label="[[Sections||Разделы]]">
+<a class="g{{if .Last}}{{grade .Last.Acc}}{{else if .S}}{{grade .S.Acc}}{{end}}" style="--t:var(--g)" href="/?player={{.Player}}"{{if or (eq .Nav "home") .S}} aria-current="{{if .S}}true{{else}}page{{end}}"{{end}}>[[Scores||Скоры]]</a>
+<a class="pProfile" style="--t:var(--g)" href="/profile?player={{.Player}}"{{if eq .Nav "profile"}} aria-current="page"{{end}}>[[Profile||Профиль]]</a>
+<a class="pMaps" style="--t:var(--g)" href="/maps?player={{.Player}}"{{if eq .Nav "maps"}} aria-current="page"{{end}}>[[Maps||Карты]]</a>
+<a class="pPatterns" style="--t:var(--g)" href="/patterns?player={{.Player}}"{{if eq .Nav "patterns"}} aria-current="page"{{end}}>[[Patterns||Паттерны]]</a>
+</nav>
+{{if gt (len .Players) 1}}<form method="get" action="{{.Path}}"><select name="player" aria-label="[[Player||Игрок]]" onchange="this.form.submit()">{{range .Players}}<option{{if eq . $.Player}} selected{{end}}>{{.}}</option>{{end}}</select></form>{{end}}
+<a class="swap" href="{{.SwapStyle}}">[[Style: {{if .Synth}}Poster{{else}}Synth{{end}}||Стиль «{{if .Synth}}Афиша{{else}}Синтезатор{{end}}»]]</a>
+<a class="swap" href="{{.SwapLang}}" [[lang="ru"||lang="en"]]>[[Русский||English]]</a>
+</div></header>{{with .Status.Err}}<div class="alert" role="alert"><div class="wrap">{{sayErr .}}</div></div>{{end}}<main>{{end}}
+
+{{define "deck"}}<div class="deck">{{$cols := .}}{{$mid := middle (len .)}}{{range $i, $c := .}}<div class="{{if eq .Col $mid}}mid {{end}}{{if odd $i}}e{{end}}" data-tip="[[Column {{.Col}}: {{.Miss}} misses out of {{.N}}, accuracy {{num .Acc}}%, late presses {{pct .LateShare}}%||Колонка {{.Col}}: миссов {{.Miss}} из {{.N}}, точность {{num .Acc}}%, поздних нажатий {{pct .LateShare}}%]]">
+<div class="track"><b>{{pct .MissRate}}%</b><i style="height:{{printf "%.0f" (rel .MissRate $cols)}}%"></i></div><div class="cap">{{.Col}}</div><i class="knob" style="--e:{{if nan .Mean}}0{{else}}{{printf "%.1f" .Mean}}{{end}}"></i>
+<small>{{num .Acc}}%<br>[[{{ms .Mean}} ms||{{ms .Mean}} мс]]</small></div>{{end}}</div><p class="note" style="margin-top:16px">[[The bar is the share of misses in the column. Below the key: accuracy and average error.||Столбик — доля миссов в колонке. Под клавишей точность и средняя ошибка.]]<span class="knobnote"> [[The knob shows the same error: left is early, right is late.||Ручка показывает ту же ошибку: влево — рано, вправо — поздно.]]</span></p>{{end}}
+
+{{define "causes"}}{{$c := .}}{{if .}}<div class="bars">{{range .}}<div><span>{{cause .ID}}</span><b>{{.N}}</b><i style="width:{{printf "%.1f" (share .N (index $c 0).N)}}%"></i></div>{{end}}</div>
+<p class="note" style="margin-top:18px">[[The cause is judged by stray presses near the missed note, so this is an estimate.||Причина определяется по лишним нажатиям рядом с пропущенной нотой, поэтому это оценка.]]</p>{{else}}<p class="say">[[No misses.||Миссов нет.]]</p>{{end}}{{end}}
+
+{{define "plink"}}<a class="nm" href="/patterns?player={{.Player}}#{{pslug .ID}}">{{pattern .ID}}</a>{{end}}
+
+{{define "patterns"}}{{$p := .Player}}<div class="scroll"><table class="plain"><thead><tr><th>[[Pattern||Паттерн]]</th><th>[[Notes||Нот]]</th><th>[[Accuracy||Точность]]</th><th>[[Misses||Миссов]]</th><th>[[Error, ms||Ошибка, мс]]</th><th>[[Spread, ms||Разброс, мс]]</th></tr></thead><tbody>
+{{range .Rows}}<tr><td class="t">{{template "plink" (dict "ID" .ID "Player" $p)}} <span class="note">{{hint .ID}}</span></td><td>{{.N}}</td><td><b>{{num .Acc}}%</b></td><td>{{pct .MissRate}}%</td><td>{{ms .Mean}}</td><td>{{intn .SD}}</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "speed"}}<div class="scroll"><table class="plain heat"><thead><tr><th>[[Gap between notes||Пауза между нотами]]</th>{{range $i, $c := (index .Rows 0).Cells}}<th>{{speed $i}}<br><span class="note">{{bpm $i}}</span></th>{{end}}<th>[[Holds 90%||90% держится]]</th></tr></thead><tbody>
+{{$avg := .Avg}}{{$p := .Player}}{{range .Rows}}<tr><td class="t">{{template "plink" (dict "ID" .ID "Player" $p)}}</td>{{range .Cells}}<td style="--h:{{heat .Acc $avg}}%"{{if .N}} data-tip="[[{{count .N "note" "notes"}}, {{count .Miss "miss" "misses"}}{{if nan .Acc}}: too few to judge{{end}}||{{.N}} {{plural .N "нота" "ноты" "нот"}}, миссов {{.Miss}}{{if nan .Acc}}: мало, чтобы судить{{end}}]]"{{end}}>{{if nan .Acc}}<span class="mut">·</span>{{else}}{{num .Acc}}{{end}}</td>{{end}}<td><b>{{limit .}}</b></td></tr>{{end}}</tbody></table></div>
+<p class="note" style="margin-top:14px">[[Accuracy in percent; the brighter the cell, the further it is below average. BPM is for notes a quarter of a beat apart. For jacks the gap is counted to the previous note in the same column. A dot means too few notes.||Точность в процентах; чем ярче ячейка, тем она ниже средней. BPM — для нот через четверть бита. У джеков пауза считается до прошлой ноты в той же колонке. Точка — нот слишком мало.]]</p>{{end}}
+
+{{define "hands"}}<div class="scroll"><table class="plain"><thead><tr><th></th><th>[[Accuracy||Точность]]</th><th>[[Misses||Миссов]]</th><th>[[Error, ms||Ошибка, мс]]</th><th>[[Spread, ms||Разброс, мс]]</th></tr></thead><tbody>{{range .}}<tr><td>{{hand .ID}}</td><td><b>{{num .Acc}}%</b></td><td>{{pct .MissRate}}%</td><td>{{ms .Mean}}</td><td>{{intn .SD}}</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "lns"}}<div class="scroll"><table class="plain"><thead><tr><th>[[Length||Длина]]</th><th>[[Count||Штук]]</th><th>[[Press||Нажатие]]</th><th>[[Release||Отпускание]]</th><th>[[Tails missed||Хвостов упущено]]</th><th>[[Release error, ms||Отпускаешь, мс]]</th></tr></thead><tbody>{{range .}}<tr><td>{{lnname .}}</td><td>{{.Head.N}}</td><td>{{num .Head.Acc}}%</td><td><b>{{num .Tail.Acc}}%</b></td><td>{{pct .Tail.MissRate}}%</td><td>{{ms .TailErr}}</td></tr>{{end}}</tbody></table></div>
+<p class="note" style="margin-top:14px">[[Minus: you release before the end. Plus: after it.||Минус — отпускаешь раньше конца, плюс — позже.]]</p>{{end}}
+
+{{define "says"}}{{range $i, $x := .}}<p{{if not $i}} class="say"{{end}}>{{$x}}</p>{{end}}{{end}}
+
+{{define "around"}}{{if and (ge .Before.N 20) (ge .After.N 20)}}<h3 style="margin-top:30px">[[What happens after a miss||Что после мисса]]</h3><p>[[Accuracy is {{num .Before.Acc}}% in the second before a miss and {{num .After.Acc}}% in the second after. {{if not .Sure}}The difference is within chance.{{else if lt .Diff 0.0}}A miss throws you off: the next second is worse, although it is the same part of the map.{{else}}You pull yourself together after a miss: the next second goes more smoothly than the one before it.{{end}}||За секунду до мисса точность {{num .Before.Acc}}%, в секунду после {{num .After.Acc}}%. {{if not .Sure}}Разница в пределах случайности.{{else if lt .Diff 0.0}}Мисс сбивает: следующая секунда хуже, хотя место карты то же.{{else}}После мисса ты собираешься: дальше идёт ровнее, чем перед ним.{{end}}]]</p>{{end}}{{end}}
+
+{{define "foot"}}</main><footer></footer><div id="tip" role="status"></div>
+<script>
+(function(){var u=new URL(location);if(u.searchParams.has('style')||u.searchParams.has('lang')){u.searchParams.delete('style');u.searchParams.delete('lang');history.replaceState(null,'',u)}
+var t=document.getElementById('tip');
+function move(e){var el=e.target.closest&&e.target.closest('[data-tip]');if(!el){t.style.visibility='hidden';return}
+t.textContent=el.dataset.tip;var w=t.offsetWidth,h=t.offsetHeight,x=e.clientX+14,y=e.clientY-h-12;
+if(x+w>innerWidth-8)x=Math.max(8,e.clientX-w-14);if(y<8)y=e.clientY+18;
+t.style.left=x+'px';t.style.top=y+'px';t.style.visibility='visible'}
+document.addEventListener('pointermove',move);document.addEventListener('pointerdown',move);
+document.addEventListener('scroll',function(){t.style.visibility='hidden'},true)})();
+</script></body></html>{{end}}
