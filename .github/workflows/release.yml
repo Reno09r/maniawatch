@@ -32,8 +32,10 @@ jobs:
           $dir = "$env:RUNNER_TEMP\mw"; $url = "http://127.0.0.1:18080"
           $opts = "-addr", "127.0.0.1:18080", "-db", "$dir\t.db", "-no-browser"
           $p = Start-Process .\maniawatch.exe $opts -PassThru; $null = $p.Handle
-          $page = Invoke-WebRequest $url -UseBasicParsing -MaximumRetryCount 15 -RetryIntervalSec 1
-          if ($page.Content -notmatch "maniawatch") { throw "no page" }
+          $page = $null # -MaximumRetryCount does not retry a refused connection
+          for ($i = 0; $i -lt 15 -and !$page; $i++) { try { $page = Invoke-WebRequest $url -UseBasicParsing } catch { Start-Sleep 1 } }
+          if ($page.Content -notmatch "maniawatch") { Get-Content "$dir\maniawatch.log" -Raw; throw "no page" }
+          "the page answered on try $i"
           $second = Start-Process .\maniawatch.exe $opts -PassThru; $null = $second.Handle
           if (!$second.WaitForExit(15000) -or $second.ExitCode) { throw "the second copy did not leave" }
           taskkill /PID $p.Id
